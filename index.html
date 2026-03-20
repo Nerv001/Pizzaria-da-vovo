@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizzaria da Vovó</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background-image: url('imagem madeira fundo.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: #fff;
+    padding: 20px;
+    min-height: 100vh;
+}
+
+body::before{
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: -1;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+#botaoCarrinho{
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 70px;
+    height: 70px;
+    background: #e24420;
+    border-radius: 15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,0.4);
+    z-index:999;
+    animation: pulse 1.5s infinite;
+}
+
+#contadorCarrinho{
+    position:absolute;
+    top:5px;
+    right:5px;
+    background:red;
+    color:#fff;
+    font-size:12px;
+    padding:3px 6px;
+    border-radius:50%;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+}
+
+.container {
+    display: flex;
+    gap: 20px;
+}
+
+.esquerda {
+    width: 55%;
+}
+
+.direita {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 360px;
+    height: 100%;
+    background:#fff;
+    color:#000;
+    padding:15px;
+    transition: 0.4s;
+    z-index:998;
+    overflow-y:auto;
+    box-shadow: -4px 0 15px rgba(0,0,0,0.25);
+}
+
+.direita.aberto {
+    right: 0;
+}
+
+.tabs {
+    display:flex;
+    gap:15px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+}
+
+.tab {
+    padding:12px 18px;
+    background:#fff;
+    color:#000;
+    cursor:pointer;
+    border-radius:8px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.tab:hover {
+    transform: translateY(-2px);
+}
+
+.tab.active {
+    background:#e93810;
+    color:#fff;
+}
+
+.tab-content {
+    display:none;
+    background:#fff;
+    color:#000;
+    padding:18px;
+    border-radius:10px;
+}
+
+.tab-content.active {
+    display:block;
+}
+
+ul {
+    list-style:none;
+}
+
+#pizzas ul,
+#tapiocas ul,
+#cuscuz ul,
+#bebidas ul {
+    list-style:none;
+    margin-bottom:20px;
+}
+
+.item-unitario,
+.menu-item{
+    margin:12px 0;
+    padding:12px;
+    border-radius:8px;
+    background:#f7f7f7;
+    color:#000;
+}
+
+.item-unitario{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.menu-linha{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    width:100%;
+}
+
+.info{
+    flex:1;
+    min-width:220px;
+}
+
+.nome-item {
+    font-weight: 600;
+    min-width: 130px;
+    display:block;
+}
+
+.desc-item{
+    display:block;
+    font-size:12px;
+    color:#666;
+    margin-top:4px;
+    line-height:1.4;
+}
+
+.tamanhos{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+.item-tamanho{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:#fff;
+    padding:6px 8px;
+    border-radius:8px;
+    border:1px solid #ddd;
+}
+
+.rotulo-tamanho{
+    font-weight:bold;
+    color:#30110a;
+    min-width:20px;
+}
+
+.qtd-controls {
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.qtd-controls button {
+    width: 36px;
+    min-width: 36px;
+    background:#30110a;
+    color:#fff;
+    border:none;
+    padding:6px 0;
+    cursor:pointer;
+    border-radius:5px;
+    margin-top:0;
+}
+
+.qtd-controls button:disabled{
+    background:#999;
+    cursor:not-allowed;
+}
+
+.preco-item {
+    font-weight:bold;
+    color:#e24420;
+    min-width: 70px;
+    text-align:right;
+}
+
+button {
+    background:#e24420;
+    color:#fff;
+    border:none;
+    padding:10px;
+    border-radius:5px;
+    cursor:pointer;
+    margin-top:5px;
+}
+
+button:hover {
+    background:#c83718;
+}
+
+#carrinhoBox > button,
+#formPedido button,
+#btnCancelar {
+    width:100%;
+}
+
+.total {
+    margin-top:15px;
+    font-weight:bold;
+    font-size:18px;
+}
+
+#carrinho li {
+    border-bottom:1px solid #ccc;
+    padding:8px 0;
+    color:#000;
+}
+
+#formPedido input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+#statusPedido {
+    margin-top: 15px;
+    background:#eee;
+    color:#000;
+    padding:10px;
+    border-radius:8px;
+}
+
+#timer {
+    font-size: 13px;
+    color:#444;
+    margin:8px 0;
+}
+
+.subtitulo-cardapio{
+    margin: 18px 0 10px;
+    color: #fff;
+    background:#e24420;
+    padding:10px 12px;
+    border-radius:8px;
+    font-size:18px;
+}
+
+.indisponivel{
+    opacity:0.65;
+}
+
+.aviso-indisponivel{
+    font-size:12px;
+    color:#999;
+    font-weight:bold;
+}
+
+@media (max-width: 1100px) {
+    .container {
+        flex-direction:column;
+    }
+
+    .esquerda {
+        width: 100%;
+    }
+
+    .direita {
+        width: 100%;
+        max-width: 360px;
+    }
+}
+
+@media (max-width: 700px) {
+    .tabs {
+        gap:10px;
+    }
+
+    .tab {
+        padding:10px 14px;
+        font-size:14px;
+    }
+
+    .menu-linha,
+    .item-unitario{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .info{
+        width:100%;
+        min-width:auto;
+    }
+
+    .tamanhos{
+        width:100%;
+        justify-content:flex-start;
+    }
+
+    .item-tamanho{
+        width:100%;
+        justify-content:space-between;
+    }
+
+    .nome-item {
+        min-width:auto;
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>🍕 Pizzaria da Vovó</h1>
+
+<div id="botaoCarrinho" onclick="toggleCarrinho()">
+    🛒 <span id="contadorCarrinho">0</span>
+</div>
+
+<div class="container">
+
+    <div class="esquerda">
+
+        <div class="tabs">
+            <div class="tab active" data-tab="pizzas">🍕 Cardápio Pizzas</div>
+            <div class="tab" data-tab="tapiocas">🌮 Cardápio Tapiocas</div>
+            <div class="tab" data-tab="cuscuz">🥘 Cardápio Cuscuz Recheado</div>
+            <div class="tab" data-tab="bebidas">🥤 Bebidas</div>
+        </div>
+
+        <!-- PIZZAS -->
+        <div id="pizzas" class="tab-content active">
+
+            <h3 class="subtitulo-cardapio">Pizzas Clássicas</h3>
+            <ul>
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Cumade</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona e frango desfiado</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="45.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">45,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="49.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">49,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Frango Catupiry</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, frango desfiado e catupiry</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="49.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">49,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="54.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">54,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Frango com Cream Cheese</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, frango desfiado e cream cheese</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="49.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">49,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="54.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">54,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Margherita</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, tomate e manjericão</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="39.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">39,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="45.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">45,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Portuguesa</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, presunto, ovo, cebola, tomate e pimentão</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="49.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">49,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="57.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">57,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Calabresa</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, calabresa e cebola</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="44.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">44,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="54.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">54,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+
+            <h3 class="subtitulo-cardapio">Pizzas Premium</h3>
+            <ul>
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Pizza da Vovó</span>
+                            <small class="desc-item">Mussarela, catupiry, orégano, azeitona, queijo do reino, camarão e requeijão</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="74.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">74,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="85.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">85,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Nordestina</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, carne de sol desfiada, tomate e cebola</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="63.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">63,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="69.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">69,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Pepperoni</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, pepperoni e tomate</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="55.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">55,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="75.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">75,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Camarão com Cream Cheese</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, camarão e cream cheese</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="74.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">74,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="85.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">85,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Charque com Cream Cheese</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, charque, cream cheese e cebola</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="63.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">63,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="69.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">69,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Costela na Brasa</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, costela desfiada e cebola</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="63.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">63,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="69.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">69,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">4 Queijos</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, catupiry, gorgonzola e provolone</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="65.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">65,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="74.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">74,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">À Moda da Casa</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, charque, queijo coalho e pimenta biquinho</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="63.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">63,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="69.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">69,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Sertaneja</span>
+                            <small class="desc-item">Molho de tomate, mussarela, orégano, azeitona, costela desfiada, queijo manteiga e cebola</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="63.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">63,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="69.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">69,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+
+            <h3 class="subtitulo-cardapio">Pizzas Doces</h3>
+            <ul>
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Nutella com Morango</span>
+                            <small class="desc-item">Mussarela, Nutella e geleia de morango</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="60.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">60,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="70.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">70,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Brigadeiro</span>
+                            <small class="desc-item">Mussarela, doce de leite, brigadeiro e granulado</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="39.90">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">39,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="45.90">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">45,90</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="menu-item">
+                    <div class="menu-linha">
+                        <div class="info">
+                            <span class="nome-item">Dois Amores</span>
+                            <small class="desc-item">Mussarela, brigadeiro e ganache de chocolate branco</small>
+                        </div>
+                        <div class="tamanhos">
+                            <div class="item-tamanho" data-preco="0">
+                                <span class="rotulo-tamanho">M</span>
+                                <span class="preco-item">0,00</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-tamanho" data-preco="0">
+                                <span class="rotulo-tamanho">G</span>
+                                <span class="preco-item">0,00</span>
+                                <div class="qtd-controls">
+                                    <button onclick="alterarQtd(this,-1)">-</button>
+                                    <span>0</span>
+                                    <button onclick="alterarQtd(this,1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+
+            <div class="total">Total: <span id="total">R$ 0,00</span></div>
+        </div>
+
+        <!-- TAPIOCAS -->
+        <div id="tapiocas" class="tab-content">
+
+            <h3 class="subtitulo-cardapio">Tapioca Salgada</h3>
+            <ul>
+                <li class="item-unitario" data-preco="9.90">
+                    <div class="info"><span class="nome-item">Coco</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 9,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="9.90">
+                    <div class="info"><span class="nome-item">Queijo</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 9,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="12.90">
+                    <div class="info"><span class="nome-item">Queijo com Coco</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 12,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="19.90">
+                    <div class="info"><span class="nome-item">Charque com Queijo</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 19,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="16.90">
+                    <div class="info"><span class="nome-item">Frango com Queijo</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 16,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="17.90">
+                    <div class="info"><span class="nome-item">Carne de Sol</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 17,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="19.90">
+                    <div class="info"><span class="nome-item">Costela com Cream Cheese</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 19,90</span>
+                </li>
+            </ul>
+
+            <h3 class="subtitulo-cardapio">Tapioca Doce</h3>
+            <ul>
+                <li class="item-unitario" data-preco="12.90">
+                    <div class="info"><span class="nome-item">Coco, Queijo e Leite Condensado</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 12,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="19.90">
+                    <div class="info"><span class="nome-item">Nutella com Geleia de Morango</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 19,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="17.90">
+                    <div class="info"><span class="nome-item">Cartola</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 17,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="19.90">
+                    <div class="info"><span class="nome-item">Brigadeiro</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 19,90</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- CUSCUZ -->
+        <div id="cuscuz" class="tab-content">
+
+            <h3 class="subtitulo-cardapio">Cuscuz Recheado</h3>
+            <ul>
+                <li class="item-unitario" data-preco="18.90">
+                    <div class="info">
+                        <span class="nome-item">Sertanejo</span>
+                        <small class="desc-item">Queijo coalho com carne de sol</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 18,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="18.90">
+                    <div class="info">
+                        <span class="nome-item">Vaqueiro</span>
+                        <small class="desc-item">Mussarela com costela desfiada</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 18,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="19.90">
+                    <div class="info">
+                        <span class="nome-item">Nordestino</span>
+                        <small class="desc-item">Charque com queijo coalho</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 19,90</span>
+                </li>
+
+                <li class="item-unitario" data-preco="18.90">
+                    <div class="info">
+                        <span class="nome-item">Caipira</span>
+                        <small class="desc-item">Frango com mussarela</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 18,90</span>
+                </li>
+            </ul>
+
+            <h3 class="subtitulo-cardapio">Diversos</h3>
+            <ul>
+                <li class="item-unitario indisponivel" data-preco="11.90">
+                    <div class="info">
+                        <span class="nome-item">Misto</span>
+                        <small class="desc-item">Pão de forma, queijo mussarela e presunto</small>
+                        <small class="aviso-indisponivel">Indisponível no momento</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button disabled>-</button>
+                        <span>0</span>
+                        <button disabled>+</button>
+                    </div>
+                    <span class="preco-item">R$ 11,90</span>
+                </li>
+
+                <li class="item-unitario indisponivel" data-preco="12.90">
+                    <div class="info">
+                        <span class="nome-item">Pão com Ovo</span>
+                        <small class="desc-item">Pão quentinho na chapa com ovo frito</small>
+                        <small class="aviso-indisponivel">Indisponível no momento</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button disabled>-</button>
+                        <span>0</span>
+                        <button disabled>+</button>
+                    </div>
+                    <span class="preco-item">R$ 12,90</span>
+                </li>
+
+                <li class="item-unitario indisponivel" data-preco="10.90">
+                    <div class="info">
+                        <span class="nome-item">Pão com Queijo</span>
+                        <small class="desc-item">Pão quentinho na chapa com queijo derretido</small>
+                        <small class="aviso-indisponivel">Indisponível no momento</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button disabled>-</button>
+                        <span>0</span>
+                        <button disabled>+</button>
+                    </div>
+                    <span class="preco-item">R$ 10,90</span>
+                </li>
+
+                <li class="item-unitario indisponivel" data-preco="10.00">
+                    <div class="info">
+                        <span class="nome-item">Salgados</span>
+                        <small class="aviso-indisponivel">Indisponível no momento</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button disabled>-</button>
+                        <span>0</span>
+                        <button disabled>+</button>
+                    </div>
+                    <span class="preco-item">R$ 10,00</span>
+                </li>
+
+                <li class="item-unitario indisponivel" data-preco="8.00">
+                    <div class="info">
+                        <span class="nome-item">Fatia de Bolo</span>
+                        <small class="aviso-indisponivel">Indisponível no momento</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button disabled>-</button>
+                        <span>0</span>
+                        <button disabled>+</button>
+                    </div>
+                    <span class="preco-item">R$ 8,00</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- BEBIDAS -->
+        <div id="bebidas" class="tab-content">
+            <h3 class="subtitulo-cardapio">Bebidas</h3>
+            <ul>
+                <li class="item-unitario" data-preco="7.00">
+                    <div class="info"><span class="nome-item">Suco Del Valle</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 7,00</span>
+                </li>
+
+                <li class="item-unitario" data-preco="6.00">
+                    <div class="info"><span class="nome-item">Refrigerante Lata</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 6,00</span>
+                </li>
+
+                <li class="item-unitario" data-preco="12.00">
+                    <div class="info"><span class="nome-item">Refrigerante 1 Litro</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 12,00</span>
+                </li>
+
+                <li class="item-unitario" data-preco="3.00">
+                    <div class="info"><span class="nome-item">Água Mineral</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 3,00</span>
+                </li>
+
+                <li class="item-unitario" data-preco="8.00">
+                    <div class="info"><span class="nome-item">H2O</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 8,00</span>
+                </li>
+
+                <li class="item-unitario" data-preco="13.00">
+                    <div class="info"><span class="nome-item">Monster</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 13,00</span>
+                </li>
+
+                <li class="item-unitario indisponivel" data-preco="8.00">
+                    <div class="info">
+                        <span class="nome-item">Suco Jarra</span>
+                        <small class="aviso-indisponivel">Indisponível no momento</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button disabled>-</button>
+                        <span>0</span>
+                        <button disabled>+</button>
+                    </div>
+                    <span class="preco-item">R$ 8,00</span>
+                </li>
+
+                <li class="item-unitario" data-preco="4.00">
+                    <div class="info"><span class="nome-item">Água Mineral com Gás</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 4,00</span>
+                </li>
+
+                <li class="item-unitario" data-preco="10.00">
+                    <div class="info"><span class="nome-item">Corona Long Neck</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 10,00</span>
+                </li>
+
+                <li class="item-unitario" data-preco="9.00">
+                    <div class="info"><span class="nome-item">Budweiser Long Neck</span></div>
+                    <div class="qtd-controls">
+                        <button onclick="alterarQtd(this,-1)">-</button>
+                        <span>0</span>
+                        <button onclick="alterarQtd(this,1)">+</button>
+                    </div>
+                    <span class="preco-item">R$ 9,00</span>
+                </li>
+
+                <li class="item-unitario indisponivel" data-preco="3.00">
+                    <div class="info">
+                        <span class="nome-item">Café Coado</span>
+                        <small class="aviso-indisponivel">Indisponível no momento</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button disabled>-</button>
+                        <span>0</span>
+                        <button disabled>+</button>
+                    </div>
+                    <span class="preco-item">R$ 3,00</span>
+                </li>
+
+                <li class="item-unitario indisponivel" data-preco="4.00">
+                    <div class="info">
+                        <span class="nome-item">Café com Leite</span>
+                        <small class="aviso-indisponivel">Indisponível no momento</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button disabled>-</button>
+                        <span>0</span>
+                        <button disabled>+</button>
+                    </div>
+                    <span class="preco-item">R$ 4,00</span>
+                </li>
+
+                <li class="item-unitario indisponivel" data-preco="7.00">
+                    <div class="info">
+                        <span class="nome-item">Café em Cápsula</span>
+                        <small class="aviso-indisponivel">Indisponível no momento</small>
+                    </div>
+                    <div class="qtd-controls">
+                        <button disabled>-</button>
+                        <span>0</span>
+                        <button disabled>+</button>
+                    </div>
+                    <span class="preco-item">R$ 7,00</span>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- CARRINHO -->
+    <div class="direita" id="carrinhoBox">
+        <h2>🛒 Carrinho</h2>
+        <ul id="carrinho"></ul>
+
+        <button onclick="escolherEntrega()">🛵 Entrega</button>
+        <button onclick="escolherRetirada()">🍔 Retirada</button>
+
+        <div id="enderecoLoja" style="display:none; margin:10px 0;">
+            📍 Av. Adjar da Silva Casé, 482A, Indianópolis, Caruaru - PE
+        </div>
+
+        <form id="formPedido" onsubmit="finalizarPedido(event)" style="display:none;">
+            <input type="text" id="nome" placeholder="Nome">
+            <input type="text" id="endereco" placeholder="Endereço">
+            <input type="text" id="telefone" placeholder="Telefone">
+            <button type="submit">Finalizar</button>
+        </form>
+
+        <div id="statusPedido" style="display:none;">
+            <p>Status: <span id="statusText">Enviado</span></p>
+            <p id="timer"></p>
+            <button id="btnCancelar" onclick="cancelarPedidoCliente()">Cancelar Pedido</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    onSnapshot,
+    query,
+    where,
+    getDocs,
+    updateDoc,
+    doc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyClqX7OulCMTuTpWRByc9nlz7EqGU7pg3A",
+    authDomain: "pizzaria-da-vovo-c73ba.firebaseapp.com",
+    projectId: "pizzaria-da-vovo-c73ba",
+    storageBucket: "pizzaria-da-vovo-c73ba.firebasestorage.app",
+    messagingSenderId: "1034574718598",
+    appId: "1:1034574718598:web:8ac5874e2386de0d0e9307"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let tipoPedido = "";
+let timerInterval;
+
+function getTodosItens() {
+    return document.querySelectorAll('.item-tamanho, .item-unitario');
+}
+
+function getQtd(item) {
+    return parseInt(item.querySelector('.qtd-controls span').innerText) || 0;
+}
+
+function getNomeItem(item) {
+    if (item.classList.contains('item-tamanho')) {
+        const sabor = item.closest('.menu-item').querySelector('.nome-item').innerText;
+        const tamanho = item.querySelector('.rotulo-tamanho').innerText;
+        return `${sabor} (${tamanho})`;
+    }
+    return item.querySelector('.nome-item').innerText;
+}
+
+window.salvarPedidoFirebase = async function(pedido){
+    try{
+        await addDoc(collection(db, "pedidos"), pedido);
+        console.log("Pedido salvo no Firebase!");
+    }catch(e){
+        console.error("Erro ao salvar pedido:", e);
+    }
+};
+
+async function atualizarStatusFirebase(idPedido, novoStatus) {
+    try {
+        const q = query(collection(db, "pedidos"), where("id", "==", idPedido));
+        const snapshot = await getDocs(q);
+
+        if (!snapshot.empty) {
+            const refDoc = snapshot.docs[0];
+            await updateDoc(doc(db, "pedidos", refDoc.id), {
+                status: novoStatus
+            });
+        }
+    } catch (e) {
+        console.error("Erro ao atualizar status no Firebase:", e);
+    }
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.onclick = () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+    };
+});
+
+window.alterarQtd = function(btn, delta){
+    if (btn.disabled) return;
+
+    let span = btn.parentElement.querySelector('span');
+    let qtd = parseInt(span.innerText) + delta;
+
+    if(qtd < 0) qtd = 0;
+
+    span.innerText = qtd;
+
+    atualizarCarrinho();
+    atualizarTotal();
+};
+
+function atualizarTotal(){
+    let total = 0;
+
+    getTodosItens().forEach(item => {
+        let qtd = getQtd(item);
+        let preco = parseFloat(item.dataset.preco) || 0;
+        total += qtd * preco;
+    });
+
+    document.getElementById('total').innerText = total.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
+}
+
+function atualizarCarrinho(){
+    let carrinho = document.getElementById('carrinho');
+    carrinho.innerHTML = '';
+
+    let totalItens = 0;
+    let totalGeral = 0;
+
+    getTodosItens().forEach(item => {
+        let qtd = getQtd(item);
+
+        if(qtd > 0){
+            let nome = getNomeItem(item);
+            let preco = parseFloat(item.dataset.preco) || 0;
+            let subtotal = qtd * preco;
+
+            let li = document.createElement('li');
+            li.innerText = `${nome} x${qtd} - ${subtotal.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            })}`;
+
+            carrinho.appendChild(li);
+
+            totalItens += qtd;
+            totalGeral += subtotal;
+        }
+    });
+
+    document.getElementById('contadorCarrinho').innerText = totalItens;
+
+    let totalEl = document.createElement('li');
+    totalEl.style.fontWeight = "bold";
+    totalEl.innerText = `Total: ${totalGeral.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    })}`;
+
+    carrinho.appendChild(totalEl);
+}
+
+window.toggleCarrinho = function(){
+    document.getElementById('carrinhoBox').classList.toggle('aberto');
+};
+
+window.escolherEntrega = function(){
+    tipoPedido = "Entrega";
+    document.getElementById('formPedido').style.display = 'block';
+    document.getElementById('endereco').style.display = 'block';
+    document.getElementById('enderecoLoja').style.display = 'none';
+};
+
+window.escolherRetirada = function(){
+    tipoPedido = "Retirada";
+    document.getElementById('formPedido').style.display = 'block';
+    document.getElementById('endereco').style.display = 'none';
+    document.getElementById('enderecoLoja').style.display = 'block';
+};
+
+function enviarWhatsAppCliente(pedido, mensagem){
+    let numeroCliente = (pedido.telefone || "").replace(/\D/g, "");
+
+    if(!numeroCliente) return;
+
+    if(!numeroCliente.startsWith("55")){
+        numeroCliente = "55" + numeroCliente;
+    }
+
+    let texto = encodeURIComponent(mensagem);
+    let url = `https://wa.me/${numeroCliente}?text=${texto}`;
+    window.open(url, '_blank');
+}
+
+function enviarWhatsApp(pedido){
+    let numero = "5581920002402";
+
+    let texto = `🍕 *Novo Pedido*%0A%0A`;
+    texto += `👤 Nome: ${pedido.nome}%0A`;
+    texto += `📞 Telefone: ${pedido.telefone}%0A`;
+    texto += `📍 Endereço: ${pedido.endereco}%0A`;
+    texto += `📦 Tipo: ${pedido.tipo}%0A%0A`;
+    texto += `🧾 Itens:%0A`;
+
+    pedido.itens.forEach(i => {
+        texto += `- ${i.item} x${i.qtd}%0A`;
+    });
+
+    let total = pedido.itens.reduce((t, i) => t + (i.preco * i.qtd), 0);
+    texto += `%0A💰 Total: R$ ${total.toFixed(2).replace('.', ',')}`;
+
+    let url = `https://wa.me/${numero}?text=${texto}`;
+    window.open(url, '_blank');
+}
+
+window.finalizarPedido = async function(e){
+    e.preventDefault();
+
+    let nome = document.getElementById('nome').value.trim();
+    let telefone = document.getElementById('telefone').value.trim();
+    let endereco = document.getElementById('endereco').value.trim();
+
+    if(!nome || !telefone){
+        alert("Preencha os dados!");
+        return;
+    }
+
+    if(!tipoPedido){
+        alert("Escolha Entrega ou Retirada!");
+        return;
+    }
+
+    if(tipoPedido === "Entrega" && !endereco){
+        alert("Informe o endereço!");
+        return;
+    }
+
+    let itens = [];
+
+    getTodosItens().forEach(item => {
+        let qtd = getQtd(item);
+
+        if(qtd > 0){
+            itens.push({
+                item: getNomeItem(item),
+                qtd: qtd,
+                preco: parseFloat(item.dataset.preco)
+            });
+        }
+    });
+
+    if(itens.length === 0){
+        alert("Carrinho vazio!");
+        return;
+    }
+
+    const agora = new Date();
+    const idPedido = Date.now().toString() + Math.random().toString(16).slice(2);
+    const horaPedido = agora.toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    let pedido = {
+        id: idPedido,
+        nome,
+        telefone,
+        endereco: tipoPedido === "Retirada" ? "Retirada no local" : endereco,
+        itens,
+        status: "Enviado",
+        tempo: Date.now(),
+        tempoInicio: Date.now(),
+        tipo: tipoPedido,
+        hora: horaPedido
+    };
+
+    let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+    pedidos.push(pedido);
+    localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+    await salvarPedidoFirebase(pedido);
+
+    localStorage.setItem("pedidoAtualId", idPedido);
+    localStorage.setItem("ultimoStatusPedido", "Enviado");
+
+    enviarWhatsApp(pedido);
+
+    document.getElementById('statusPedido').style.display = 'block';
+    document.getElementById('statusText').innerText = "Enviado";
+
+    iniciarTimer(pedido.tempoInicio);
+    monitorarStatusPedido();
+
+    document.getElementById('timer').innerText = "📦 Pedido enviado! Aguarde confirmação...";
+};
+
+function monitorarStatusPedido(){
+    let pedidoAtualId = localStorage.getItem("pedidoAtualId");
+    if(!pedidoAtualId) return;
+
+    const q = query(collection(db, "pedidos"), where("id", "==", pedidoAtualId));
+
+    onSnapshot(q, (snapshot) => {
+        if (snapshot.empty) return;
+
+        const pedido = snapshot.docs[0].data();
+        let ultimoStatus = localStorage.getItem("ultimoStatusPedido") || "";
+
+        document.getElementById('statusPedido').style.display = 'block';
+        document.getElementById('statusText').innerText = pedido.status;
+
+        if(pedido.status === "Aceito"){
+            document.getElementById('timer').innerText = "✅ Seu pedido foi aceito!";
+            document.getElementById('btnCancelar').disabled = true;
+        }
+        else if(pedido.status === "Rejeitado"){
+            document.getElementById('timer').innerText = "❌ Seu pedido foi recusado.";
+            document.getElementById('btnCancelar').disabled = true;
+        }
+        else if(pedido.status === "Despachado"){
+            document.getElementById('timer').innerText = "🛵 Seu pedido saiu para entrega!";
+            document.getElementById('btnCancelar').disabled = true;
+        }
+        else if(pedido.status === "Finalizado"){
+            document.getElementById('timer').innerText = "🍕 Pedido finalizado!";
+            document.getElementById('btnCancelar').disabled = true;
+        }
+        else if(pedido.status === "Cancelado"){
+            document.getElementById('timer').innerText = "🚫 Pedido cancelado.";
+            document.getElementById('btnCancelar').disabled = true;
+        }
+
+        if(pedido.status !== ultimoStatus){
+
+            if(pedido.status === "Aceito"){
+                enviarWhatsAppCliente(
+                    pedido,
+                    `🍕 Pedido confirmado!\n\nOlá, ${pedido.nome}!\nSeu pedido foi aceito e já está sendo preparado com muito carinho.\n\nPedido:\n${(pedido.itens || []).map(i => `- ${i.item} x${i.qtd}`).join('\n')}\n\nEm breve sairá para entrega!\nObrigado por escolher a Pizzaria da Vovó! ❤️`
+                );
+            }
+
+            if(pedido.status === "Despachado"){
+                enviarWhatsAppCliente(
+                    pedido,
+                    `🛵 Seu pedido está a caminho!\n\nOlá, ${pedido.nome}!\nSeu pedido saiu para entrega e já está indo até você!\n\n📍 Fique atento ao celular e ao portão\n🍕 Chegando quentinho e delicioso!\n\nBom apetite desde já 😋\n- Pizzaria da Vovó`
+                );
+            }
+
+            localStorage.setItem("ultimoStatusPedido", pedido.status);
+        }
+    });
+}
+
+function iniciarTimer(inicio){
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+        let restante = 120 - Math.floor((Date.now() - inicio) / 1000);
+
+        if(restante <= 0){
+            document.getElementById('timer').innerText = "⛔ Cancelamento indisponível";
+            document.getElementById('btnCancelar').disabled = true;
+            document.getElementById('btnCancelar').style.background = "#999";
+            clearInterval(timerInterval);
+            return;
+        }
+
+        let min = Math.floor(restante / 60);
+        let seg = restante % 60;
+
+        document.getElementById('timer').innerText =
+            `⏳ Cancelar em: ${min}:${seg.toString().padStart(2,'0')}`;
+    }, 1000);
+}
+
+window.cancelarPedidoCliente = async function(){
+    let pedidoAtualId = localStorage.getItem("pedidoAtualId");
+    let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+
+    let pedido = pedidos.find(p => p.id === pedidoAtualId);
+    if(!pedido) return;
+
+    if(
+        pedido.status === "Aceito" ||
+        pedido.status === "Despachado" ||
+        pedido.status === "Rejeitado" ||
+        pedido.status === "Finalizado"
+    ){
+        alert("Esse pedido não pode mais ser cancelado pelo cliente.");
+        return;
+    }
+
+    pedido.status = "Cancelado";
+    localStorage.setItem("pedidos", JSON.stringify(pedidos));
+    await atualizarStatusFirebase(pedidoAtualId, "Cancelado");
+
+    document.getElementById('statusText').innerText = "Cancelado";
+    document.getElementById('timer').innerText = "🚫 Pedido cancelado.";
+    document.getElementById('btnCancelar').disabled = true;
+    document.getElementById('btnCancelar').style.background = "#999";
+
+    alert("Pedido cancelado!");
+};
+
+window.onload = function(){
+    let pedidoAtualId = localStorage.getItem("pedidoAtualId");
+
+    atualizarTotal();
+    atualizarCarrinho();
+
+    if(pedidoAtualId){
+        document.getElementById('statusPedido').style.display = 'block';
+        monitorarStatusPedido();
+    }
+};
+</script>
+
+</body>
+</html>
